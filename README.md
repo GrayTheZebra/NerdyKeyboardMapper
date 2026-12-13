@@ -81,6 +81,18 @@ docs/
 
 Firmware version is `1.0.0` (Release Candidate). It is displayed on the serial console at startup and defined as `FIRMWARE_VERSION` in `00_Config.h`. The independent EEPROM schema constant `VERSION = 1` must remain unchanged for compatibility with existing stored mappings.
 
+## USB power without a USB host
+
+The USB connector can supply power from a USB wall adapter without being
+connected to a computer. The firmware now checks TinyUSB's mounted/suspended
+state before calling the USB HID keyboard interface. If no USB host is
+present, HID reports are skipped while PS/2 remains active.
+
+USB HID automatically works again when the Pico is connected to a computer.
+This fix was confirmed on hardware: PS/2 keyboard input works on a
+Jands Hog 500 with the Pico powered by a USB power adapter, while USB
+and PS/2 remain available together when connected to a computer.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
