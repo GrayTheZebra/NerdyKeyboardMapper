@@ -78,8 +78,19 @@ uint8_t usbLookup(const char *name) {
   return 0;
 }
 
+// Only send HID reports when an enumerated, active USB host exists.
+// The USB port can also be used purely as a 5-V supply. In that case,
+// HID must not interfere with the independent PS/2 keyboard path.
+inline bool usbHostReady() {
+  return tud_mounted() && !tud_suspended();
+}
+
 void usbHandleEvent(uint16_t i,bool down){
   if(!usbEnabled || i>=MAX_KEYS)return;
+  if(!usbHostReady()) {
+    usbPressed[i]=0;
+    return;
+  }
   String label(db.keys[i].label); label.toLowerCase(); label.trim();
   if(label=="fn")return;
   uint8_t key=down ? usbLookup(db.keys[i].label) : usbPressed[i];
@@ -106,7 +117,7 @@ void usbHandleEvent(uint16_t i,bool down){
 }
 
 void usbReleaseAll(){
-  Keyboard.releaseAll();
+  if(usbHostReady()) Keyboard.releaseAll();
   memset(usbPressed,0,sizeof(usbPressed));
 }
 
